@@ -1,4 +1,4 @@
-# Warehouse occupancy map (SLAM map made earlier with a lidar robot). Origin already shifted into the Gazebo WORLD frame:
+# Warehouse occupancy map (SLAM map made earlier with a lidar robot). Origin already shifted into the site (map) frame of the example tag maps:
 # old origin (-29.6, -15.0) + fitted translation (13.55, -10.00); fit error ~0.15 m (shelf edges vs the world file).
 image: warehouse.pgm
 mode: trinary

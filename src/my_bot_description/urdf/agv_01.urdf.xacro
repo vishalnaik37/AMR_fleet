@@ -1,15 +1,15 @@
 <?xml version="1.0"?>
 <!--
-  agv_01 - simulation-ready version of the concept model agv_01.urdf (600 L x 450 W x 320 H mm).
-  Geometry, masses and positions of the concept model are kept. Changes for use in Gazebo + the AprilTag stack:
+  agv_01 - robot model of the concept agv_01.urdf (600 L x 450 W x 320 H mm) for the AprilTag stack.
+  Geometry, masses and positions of the concept model are kept. Changes:
     * base_footprint root frame (stack uses it), base_link stays at floor level
     * inertial origins moved to the geometry (rails/panels/top cover were at floor level), inertia tensors from shapes
     * side panels get collision (body was hollow to the physics)
-    * casters get near-zero friction, drive wheels high friction
-    * added: diff-drive + joint-state plugins (wheel separation 0.47, radius 0.10), lidar, front camera (lens face,
-      35 deg down), DOWN camera under the plate centre (140 deg), optical frames
-  Frames/topics are the same as the first robot: lidar_1, camera_front_optical_frame, camera_down_optical_frame,
-  /scan /camera/image_raw /camera_down/image_raw /cmd_vel /odom.
+    * added: lidar, front camera (lens face, 35 deg down), DOWN camera under the plate centre, optical frames
+      (wheel separation 0.47, radius 0.10)
+  Frames used by the stack: base_footprint, lidar_1, camera_front_optical_frame, camera_down_optical_frame.
+  The robot's drivers must publish /scan /camera/image_raw /camera_down/image_raw (+ camera_info), /odom and the
+  TF odom -> base_footprint, and take /cmd_vel. robot_state_publisher (launch/rsp.launch.py) adds the sensor frames.
 -->
 <robot name="agv_01" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
@@ -100,7 +100,7 @@
   <xacro:drive_wheel side="left"  y="${wheel_y}"/>
   <xacro:drive_wheel side="right" y="${-wheel_y}"/>
 
-  <!-- ===== four ball casters (low friction in the gazebo section) ===== -->
+  <!-- ===== four ball casters ===== -->
   <xacro:macro name="caster" params="name x y">
     <link name="${name}">
       <inertial><mass value="0.35"/><inertia ixx="0.0003" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.0003"/></inertial>
@@ -115,7 +115,7 @@
   <xacro:caster name="caster_rear_left"   x="-0.235" y="0.16"/>
   <xacro:caster name="caster_rear_right"  x="-0.235" y="-0.16"/>
 
-  <!-- ===== sensors. Camera link origin = lens, +x = viewing direction (Gazebo); optical frame z forward, x right, y down ===== -->
+  <!-- ===== sensors. Camera link origin = lens, +x = viewing direction; optical frame z forward, x right, y down ===== -->
   <xacro:macro name="camera" params="name xyz rpy">
     <link name="${name}_link">
       <inertial><origin xyz="-0.02 0 0"/><mass value="0.08"/><inertia ixx="0.00003" ixy="0" ixz="0" iyy="0.00003" iyz="0" izz="0.00003"/></inertial>
@@ -137,74 +137,4 @@
   </link>
   <joint name="lidar_joint" type="fixed"><parent link="base_link"/><child link="lidar_1"/><origin xyz="0 0 ${lidar_z}"/></joint>
 
-  <!-- ===== Gazebo ===== -->
-  <gazebo>
-    <plugin filename="libignition-gazebo-diff-drive-system.so" name="ignition::gazebo::systems::DiffDrive">
-      <left_joint>left_drive_joint</left_joint>
-      <right_joint>right_drive_joint</right_joint>
-      <wheel_separation>${2*wheel_y}</wheel_separation>
-      <wheel_radius>${wheel_r}</wheel_radius>
-      <topic>/cmd_vel</topic>
-      <odom_publish_frequency>20</odom_publish_frequency>
-      <frame_id>odom</frame_id>
-      <child_frame_id>base_footprint</child_frame_id>
-    </plugin>
-    <plugin filename="libignition-gazebo-joint-state-publisher-system.so" name="ignition::gazebo::systems::JointStatePublisher">
-      <topic>/joint_states</topic>
-    </plugin>
-  </gazebo>
-
-  <gazebo reference="caster_front_left"><mu1>0.001</mu1><mu2>0.001</mu2></gazebo>
-  <gazebo reference="caster_front_right"><mu1>0.001</mu1><mu2>0.001</mu2></gazebo>
-  <gazebo reference="caster_rear_left"><mu1>0.001</mu1><mu2>0.001</mu2></gazebo>
-  <gazebo reference="caster_rear_right"><mu1>0.001</mu1><mu2>0.001</mu2></gazebo>
-  <gazebo reference="left_drive_wheel"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
-  <gazebo reference="right_drive_wheel"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
-
-  <gazebo reference="lidar_1">
-    <sensor name="lidar" type="gpu_lidar">
-      <pose>0 0 0 0 0 0</pose>
-      <topic>/scan</topic>
-      <update_rate>10</update_rate>
-      <ignition_frame_id>lidar_1</ignition_frame_id>
-      <ray>
-        <scan><horizontal><samples>720</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan>
-        <range><min>0.15</min><max>12.0</max><resolution>0.01</resolution></range>
-      </ray>
-      <always_on>1</always_on>
-      <visualize>false</visualize>
-    </sensor>
-  </gazebo>
-
-  <gazebo reference="camera_front_link">
-    <sensor name="camera_front" type="camera">
-      <topic>/camera/image_raw</topic>
-      <update_rate>30</update_rate>
-      <ignition_frame_id>camera_front_optical_frame</ignition_frame_id>
-      <camera>
-        <horizontal_fov>1.3962634</horizontal_fov>   <!-- 80 deg -->
-        <image><width>800</width><height>800</height><format>R8G8B8</format></image>
-        <clip><near>0.02</near><far>300</far></clip>
-      </camera>
-      <always_on>1</always_on>
-      <visualize>false</visualize>
-    </sensor>
-  </gazebo>
-
-  <!-- Down camera: lens 0.07 m above floor, 140 deg -> floor footprint 2*0.07*tan(70 deg) = 0.385 m,
-       a 0.25 m tag (black + border) has 6.8 cm slack each side -->
-  <gazebo reference="camera_down_link">
-    <sensor name="camera_down" type="camera">
-      <topic>/camera_down/image_raw</topic>
-      <update_rate>30</update_rate>
-      <ignition_frame_id>camera_down_optical_frame</ignition_frame_id>
-      <camera>
-        <horizontal_fov>2.443461</horizontal_fov>    <!-- 140 deg -->
-        <image><width>640</width><height>640</height><format>R8G8B8</format></image>
-        <clip><near>0.02</near><far>10</far></clip>
-      </camera>
-      <always_on>1</always_on>
-      <visualize>false</visualize>
-    </sensor>
-  </gazebo>
 </robot>

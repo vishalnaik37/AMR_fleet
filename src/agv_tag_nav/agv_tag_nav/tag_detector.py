@@ -18,9 +18,14 @@ class TagDetector(Node):
         super().__init__('tag_detector')
         self.size = self.declare_parameter('tag_size', 0.20).value
         cams = {'front': '/camera', 'down': '/camera_down'}
-        self.dict = cv2.aruco.Dictionary_get(cv2.aruco.DICT_APRILTAG_36h11)
-        self.par = cv2.aruco.DetectorParameters_create()
+        self.dict = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11)
+        self.par = cv2.aruco.DetectorParameters() if hasattr(cv2.aruco, 'ArucoDetector') else cv2.aruco.DetectorParameters_create()
         self.par.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
+        if hasattr(cv2.aruco, 'ArucoDetector'):                    # OpenCV >= 4.7 (pip); Ubuntu 24.04 ships 4.6
+            det = cv2.aruco.ArucoDetector(self.dict, self.par)
+            self.detect = det.detectMarkers
+        else:
+            self.detect = lambda g: cv2.aruco.detectMarkers(g, self.dict, parameters=self.par)
         h = self.size / 2
         self.obj = np.array([[-h, h, 0], [h, h, 0], [h, -h, 0], [-h, -h, 0]], np.float32)
         self.K, self.D = {}, {}
@@ -45,7 +50,7 @@ class TagDetector(Node):
             return
         img = np.frombuffer(m.data, np.uint8).reshape(m.height, m.width, ch)
         gray = img[:, :, 0] if ch == 1 else cv2.cvtColor(img, cv2.COLOR_RGB2GRAY if m.encoding == 'rgb8' else cv2.COLOR_BGR2GRAY)
-        corners, ids, _ = cv2.aruco.detectMarkers(gray, self.dict, parameters=self.par)
+        corners, ids, _ = self.detect(gray)
         found, tfs = [], []
         if ids is not None:
             for c, i in zip(corners, ids.flatten()):

@@ -37,7 +37,7 @@ class SafetyStop(Node):
         self.latency = p('latency', 0.25).value
         self.slow_band = p('slow_band', 0.40).value
         self.max_range = p('max_range', 3.0).value
-        self.v_cap = p('max_linear', 0.5).value                     # speed caps: Gazebo's keyboard panel can ask for >1.5 m/s,
+        self.v_cap = p('max_linear', 0.5).value                     # speed caps: a keyboard/joystick teleop can ask for >1.5 m/s,
         self.w_cap = p('max_angular', 1.0).value                    # whose braking distance (v^2/2a) would exceed 2 m
         self.scan_timeout = p('scan_timeout', 0.5).value
         self.cmd_timeout = p('cmd_timeout', 0.5).value

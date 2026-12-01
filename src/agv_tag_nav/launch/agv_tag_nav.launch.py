@@ -1,3 +1,7 @@
+"""The tag navigation stack only (+ RViz). The robot's drivers and robot_state_publisher must already be running.
+
+ros2 launch agv_tag_nav agv_tag_nav.launch.py   tag_map:=<yaml>  footprint_length:= footprint_width:=  rviz:=false
+"""
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -16,12 +20,12 @@ def generate_launch_description():
     safety = {'footprint_length': L('footprint_length'), 'footprint_width': L('footprint_width')}
     n = lambda exe, *extra: Node(package='agv_tag_nav', executable=exe, output='screen', parameters=[sim, *extra])
     return LaunchDescription([
-        DeclareLaunchArgument('use_sim_time', default_value='true'),
+        DeclareLaunchArgument('use_sim_time', default_value='false'),
         DeclareLaunchArgument('rviz', default_value='true', description='open RViz2 with the tag-nav view'),
-        DeclareLaunchArgument('tag_map', default_value=os.path.join(share, 'config', 'tag_map.yaml'),
-                              description='tag graph yaml (config/tag_map_warehouse.yaml for the warehouse)'),
-        DeclareLaunchArgument('footprint_length', default_value='0.40', description='robot length for the safety stop [m]'),
-        DeclareLaunchArgument('footprint_width', default_value='0.30', description='robot width incl. wheels [m]'),
+        DeclareLaunchArgument('tag_map', default_value=os.path.join(share, 'config', 'tag_map_warehouse_ortho.yaml'),
+                              description='tag graph yaml (id -> x, y, yaw + lanes)'),
+        DeclareLaunchArgument('footprint_length', default_value='0.60', description='robot length for the safety stop [m]'),
+        DeclareLaunchArgument('footprint_width', default_value='0.515', description='robot width incl. wheels [m]'),
         n('tag_map_node', map_p), n('tag_detector'), n('tag_localizer'), n('tag_navigator', map_p), n('safety_stop', safety),
         Node(package='rviz2', executable='rviz2', name='rviz2', arguments=['-d', rviz_cfg],
              parameters=[sim], output='log', condition=IfCondition(L('rviz'))),
