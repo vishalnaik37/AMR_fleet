@@ -13,6 +13,7 @@ Footprint = the robot body rectangle (0.40 x 0.30 m, centred on base_footprint, 
 import math
 import numpy as np
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
@@ -148,4 +149,7 @@ class SafetyStop(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(SafetyStop())
+    try:
+        rclpy.spin(SafetyStop())
+    except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
+        pass

@@ -8,6 +8,7 @@ import json
 import math
 import os
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.time import Time
 from tf2_ros import Buffer, TransformListener
@@ -27,7 +28,7 @@ class TagNavigator(Node):
     def __init__(self):
         super().__init__('tag_navigator')
         p = self.declare_parameter
-        default = os.path.join(get_package_share_directory('agv_tag_nav'), 'config', 'tag_map.yaml')
+        default = os.path.join(get_package_share_directory('amr_nav'), 'config', 'tag_map_warehouse_ortho.yaml')
         self.g = TagGraph(p('tag_map_file', default).value)
         self.base, self.map = p('base_frame', 'base_footprint').value, p('map_frame', 'map').value
         self.vmax, self.wmax = p('v_max', 0.30).value, p('w_max', 0.8).value
@@ -204,4 +205,7 @@ class TagNavigator(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(TagNavigator())
+    try:
+        rclpy.spin(TagNavigator())
+    except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
+        pass

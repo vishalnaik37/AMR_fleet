@@ -46,7 +46,7 @@ sudo apt install -y git python3-colcon-common-extensions python3-rosdep \
 git clone -b jazzy https://github.com/vishalnaik37/AMR_fleet.git ~/ros2_agv
 cd ~/ros2_agv
 
-# 3. build (two packages: agv_tag_nav, my_bot_description)
+# 3. build (two packages: amr_nav, my_bot_description)
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
 source install/setup.bash
@@ -73,7 +73,7 @@ Everything runs on the wall clock (`use_sim_time:=false`); pass `use_sim_time:=t
 ## 4. Run the navigation
 ### One command
 ```bash
-ros2 launch agv_tag_nav agv01_navigation.launch.py tag_map:=/path/to/tag_map_mysite.yaml
+ros2 launch amr_nav agv01_navigation.launch.py tag_map:=/path/to/tag_map_mysite.yaml
 ```
 This starts `robot_state_publisher`, the five navigation nodes and RViz. Put the robot so that a camera sees a tag and wait for
 `localised from tag N (down)` in the terminal. Without `tag_map:=` it uses the warehouse example map (`layout:=ortho`, or `layout:=grid` for the older one with diagonal lanes).
@@ -87,27 +87,27 @@ Status values: `TURN` (rotating to the lane), `DRIVE`, `CENTRE` (down camera cen
 
 ### Options
 ```bash
-ros2 launch agv_tag_nav agv01_navigation.launch.py rviz:=false      # without RViz
-ros2 launch agv_tag_nav agv_tag_nav.launch.py tag_map:=<yaml> footprint_length:=0.60 footprint_width:=0.515   # the stack only (no robot_state_publisher)
+ros2 launch amr_nav agv01_navigation.launch.py rviz:=false      # without RViz
+ros2 launch amr_nav amr_nav.launch.py tag_map:=<yaml> footprint_length:=0.60 footprint_width:=0.515   # the stack only (no robot_state_publisher)
 ```
 Only one of the navigation / mapping launches may run at a time (both publish `map -> odom`).
 
 ## 5. Map the site (SLAM)
 Used to get an occupancy map of the site once, so the tag grid can be designed on it.
 ```bash
-ros2 launch agv_tag_nav agv01_mapping.launch.py     # robot_state_publisher + SLAM Toolbox + safety stop + RViz (not together with the navigation launch)
+ros2 launch amr_nav agv01_mapping.launch.py     # robot_state_publisher + SLAM Toolbox + safety stop + RViz (not together with the navigation launch)
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=cmd_vel_nav     # second terminal: drive
 ```
 Drive slowly and finish loops. Save the map:
 ```bash
-src/agv_tag_nav/scripts/save_map.sh my_site        # -> src/agv_tag_nav/maps/my_site.pgm + .yaml + pose graph
+src/amr_nav/scripts/save_map.sh my_site        # -> src/amr_nav/maps/my_site.pgm + .yaml + pose graph
 ```
 On Jazzy, slam_toolbox is a lifecycle node; the launch uses slam_toolbox's own `online_async_launch.py`, which configures and activates it.
 
 ## 6. Make a tag map for your site
-`src/agv_tag_nav/scripts/make_tag_ortho.py` turns an occupancy map (`.pgm` + `.yaml`) into a tag grid and the tags to print:
+`src/amr_nav/scripts/make_tag_ortho.py` turns an occupancy map (`.pgm` + `.yaml`) into a tag grid and the tags to print:
 ```bash
-python3 src/agv_tag_nav/scripts/make_tag_ortho.py --map src/agv_tag_nav/maps/my_site.yaml --name my_site --tags-out ~/tags_my_site
+python3 src/amr_nav/scripts/make_tag_ortho.py --map src/amr_nav/maps/my_site.yaml --name my_site --tags-out ~/tags_my_site
 ```
 * finds the **centre line of every aisle** in the map and puts a line of tags along it, plus a regular lattice for open floor;
 * tags sit on the crossings; **lanes only join adjacent crossings**, so they are always parallel or perpendicular, never diagonal, never crossing mid-lane;
@@ -123,7 +123,7 @@ python3 src/agv_tag_nav/scripts/make_tag_ortho.py --map src/agv_tag_nav/maps/my_
 
 ## 7. How it works
 
-### 7.1 Programs (package `agv_tag_nav` is the navigation stack)
+### 7.1 Programs (package `amr_nav` is the navigation stack)
 | Program | Responsible for | In -> Out |
 |---|---|---|
 | `tag_map_node` | publishes where every tag is | tag map yaml -> static TF `map -> tag_<id>`, RViz markers |
@@ -177,9 +177,9 @@ All numbers are from the earlier **ROS 2 Humble + Gazebo** simulation (removed f
 ros2_agv/
 ├── README.md  START.md  LICENSE  .gitignore
 └── src/
-    ├── agv_tag_nav/                  the navigation stack (nodes, launch files, tag maps, RViz views, tools)
-    │   ├── agv_tag_nav/              python nodes (tag_detector, tag_localizer, tag_navigator, safety_stop, ...)
-    │   ├── launch/                   agv01_navigation (everything), agv01_mapping (SLAM), agv_tag_nav (stack only), slam_mapping
+    ├── amr_nav/                      the navigation stack (nodes, launch files, tag maps, RViz views, tools)
+    │   ├── amr_nav/                  python nodes (tag_detector, tag_localizer, tag_navigator, safety_stop, ...)
+    │   ├── launch/                   agv01_navigation (everything), agv01_mapping (SLAM), amr_nav (stack only), slam_mapping
     │   ├── config/                   tag maps: warehouse_ortho (default example), warehouse_grid (diagonal backup), slam params
     │   ├── maps/                     warehouse occupancy map (example) + previews of the tag grids
     │   ├── rviz/  scripts/           RViz views; make_tag_ortho.py, make_tag_grid.py, save_map.sh, stop_all.sh
@@ -195,7 +195,7 @@ ros2_agv/
 | robot stops, status `BLOCKED` | the lidar sees something in the corridor ahead (RViz shows the red stop zone) |
 | `STOP: no lidar data` | `/scan` silent for 0.5 s, or no TF `base_footprint -> <scan frame>` (robot_state_publisher not running / wrong frame name) |
 | SLAM: no `/map` | `ros2 lifecycle get /slam_toolbox` must say `active`; it needs `/scan` and TF `odom -> base_footprint` |
-| strange behaviour after a crash | stop leftovers first: `src/agv_tag_nav/scripts/stop_all.sh`, then start again |
+| strange behaviour after a crash | stop leftovers first: `src/amr_nav/scripts/stop_all.sh`, then start again |
 | a goal does nothing | click closer than 0.6 m to a tag; only one goal is active, a new click replaces it |
 | colcon: `No module named 'catkin_pkg'` | another `python3` (pyenv, `~/.local/bin`, conda) is first on `PATH`; build with Ubuntu's `/usr/bin/python3` |
 

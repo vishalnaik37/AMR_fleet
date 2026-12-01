@@ -2,7 +2,7 @@ from setuptools import setup
 import os
 from glob import glob
 
-pkg = 'agv_tag_nav'
+pkg = 'amr_nav'
 setup(
     name=pkg, version='0.1.0', packages=[pkg],
     data_files=[
@@ -14,10 +14,10 @@ setup(
     ],
     install_requires=['setuptools'], zip_safe=True,
     entry_points={'console_scripts': [
-        'tag_map_node = agv_tag_nav.tag_map_node:main',
-        'tag_detector = agv_tag_nav.tag_detector:main',
-        'tag_localizer = agv_tag_nav.tag_localizer:main',
-        'tag_navigator = agv_tag_nav.tag_navigator:main',
-        'safety_stop = agv_tag_nav.safety_stop:main',
+        'tag_map_node = amr_nav.tag_map_node:main',
+        'tag_detector = amr_nav.tag_detector:main',
+        'tag_localizer = amr_nav.tag_localizer:main',
+        'tag_navigator = amr_nav.tag_navigator:main',
+        'safety_stop = amr_nav.safety_stop:main',
     ]},
 )

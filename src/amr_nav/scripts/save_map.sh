@@ -2,7 +2,7 @@
 # Save the map slam_toolbox is building:   save_map.sh <name> [dir]
 #   <dir>/<name>.pgm + <name>.yaml        occupancy map (design the tag graph on this)
 #   <dir>/<name>.posegraph + .data        slam_toolbox pose graph (re-open / extend the map later)
-# default dir: <repo>/src/agv_tag_nav/maps.   USE_SIM_TIME=true save_map.sh ...  when the clock comes from a simulator/bag.
+# default dir: <repo>/src/amr_nav/maps.   USE_SIM_TIME=true save_map.sh ...  when the clock comes from a simulator/bag.
 set -e
 NAME=${1:?usage: save_map.sh <name> [dir]}
 DIR=${2:-$(cd "$(dirname "$0")/../maps" && pwd)}

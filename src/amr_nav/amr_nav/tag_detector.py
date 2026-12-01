@@ -6,6 +6,7 @@ import json
 import cv2
 import numpy as np
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import Image, CameraInfo
 from std_msgs.msg import String
@@ -80,4 +81,7 @@ class TagDetector(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(TagDetector())
+    try:
+        rclpy.spin(TagDetector())
+    except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
+        pass

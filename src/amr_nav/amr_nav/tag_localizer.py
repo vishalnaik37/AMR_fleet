@@ -10,6 +10,7 @@ import time
 from collections import deque
 import numpy as np
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.time import Time
 from tf2_ros import Buffer, TransformListener, TransformBroadcaster
@@ -105,4 +106,7 @@ class TagLocalizer(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(TagLocalizer())
+    try:
+        rclpy.spin(TagLocalizer())
+    except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
+        pass

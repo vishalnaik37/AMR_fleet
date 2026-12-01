@@ -2,6 +2,7 @@
 In : config/tag_map.yaml      Out: /tf_static (map->tag_N), /agv/graph (MarkerArray, latched)"""
 import os
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, DurabilityPolicy
 from ament_index_python.packages import get_package_share_directory
@@ -15,7 +16,7 @@ from .geom import mat_from_xyyaw, mat_to_tf
 class TagMapNode(Node):
     def __init__(self):
         super().__init__('tag_map')
-        default = os.path.join(get_package_share_directory('agv_tag_nav'), 'config', 'tag_map.yaml')
+        default = os.path.join(get_package_share_directory('amr_nav'), 'config', 'tag_map_warehouse_ortho.yaml')
         self.g = TagGraph(self.declare_parameter('tag_map_file', default).value)
         now = self.get_clock().now().to_msg()
         StaticTransformBroadcaster(self).sendTransform(
@@ -55,4 +56,7 @@ class TagMapNode(Node):
 
 def main():
     rclpy.init()
-    rclpy.spin(TagMapNode())
+    try:
+        rclpy.spin(TagMapNode())
+    except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
+        pass

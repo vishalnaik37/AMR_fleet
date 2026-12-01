@@ -1,6 +1,6 @@
 """ONE command to navigate with agv_01: robot model (robot_state_publisher) + tag navigation stack + RViz.
 
-ros2 launch agv_tag_nav agv01_navigation.launch.py
+ros2 launch amr_nav agv01_navigation.launch.py
    layout:=ortho   orthogonal lanes (default)      layout:=grid   the older map with diagonal lanes (backup)
    tag_map:=<yaml> your own tag map (overrides layout)    rviz:=false   use_sim_time:=false
 Start the robot's drivers first (cameras, lidar, wheel odometry + TF odom->base_footprint, motors on /cmd_vel),
@@ -19,9 +19,9 @@ from launch.substitutions import LaunchConfiguration
 
 def launch_setup(context, *args, **kwargs):
     L = lambda k: LaunchConfiguration(k).perform(context)
-    share = get_package_share_directory('agv_tag_nav')
+    share = get_package_share_directory('amr_nav')
     rsp_launch = os.path.join(get_package_share_directory('my_bot_description'), 'launch', 'rsp.launch.py')
-    stack_launch = os.path.join(share, 'launch', 'agv_tag_nav.launch.py')
+    stack_launch = os.path.join(share, 'launch', 'amr_nav.launch.py')
     tag_map = L('tag_map') or os.path.join(share, 'config', f'tag_map_warehouse_{L("layout")}.yaml')
     rsp = IncludeLaunchDescription(PythonLaunchDescriptionSource(rsp_launch),
                                    launch_arguments={'use_sim_time': L('use_sim_time')}.items())
