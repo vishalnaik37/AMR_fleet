@@ -5,6 +5,7 @@ Out: /tf  camera_optical_frame -> det_<cam>_<id>   (pose of the tag seen by that
 import json
 import cv2
 import numpy as np
+import signal
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -85,3 +86,5 @@ def main():
         rclpy.spin(TagDetector())
     except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
         pass
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)            # a 2nd Ctrl+C (terminal + launch) must not break the teardown

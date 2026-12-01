@@ -1,6 +1,7 @@
 """Publishes the tag map: static TF map->tag_<id> for every node, and RViz markers of the graph.
 In : config/tag_map.yaml      Out: /tf_static (map->tag_N), /agv/graph (MarkerArray, latched)"""
 import os
+import signal
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -60,3 +61,5 @@ def main():
         rclpy.spin(TagMapNode())
     except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
         pass
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)            # a 2nd Ctrl+C (terminal + launch) must not break the teardown

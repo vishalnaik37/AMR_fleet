@@ -9,6 +9,7 @@ import math
 import time
 from collections import deque
 import numpy as np
+import signal
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -29,7 +30,7 @@ class TagLocalizer(Node):
         self.jump_n = p('jump_accept_after', 8).value               # ...unless it repeats this many times
         self.min_up = p('min_tag_up', 0.7).value                    # tag z axis must point up (cos)
         self.buf = Buffer()
-        TransformListener(self.buf, self, spin_thread=True)
+        TransformListener(self.buf, self)               # TF arrives on the node's own executor (lookups never block)
         self.tfb = TransformBroadcaster(self)
         self.off = None                                             # (x, y, yaw) of map->odom
         self.rejects = 0
@@ -110,3 +111,5 @@ def main():
         rclpy.spin(TagLocalizer())
     except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
         pass
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)            # a 2nd Ctrl+C (terminal + launch) must not break the teardown

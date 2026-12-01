@@ -7,6 +7,7 @@ Per leg: TURN (in place to lane heading) -> DRIVE (carrot on the lane line, cros
 import json
 import math
 import os
+import signal
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -38,7 +39,7 @@ class TagNavigator(Node):
         self.tol_map = p('node_tol_map', 0.03).value                # m, map-pose fallback; must stay below the down camera's capture zone (~6 cm) so it keeps creeping until the tag is seen
         self.turn_tol = p('turn_tol', 0.05).value
         self.buf = Buffer()
-        TransformListener(self.buf, self, spin_thread=True)
+        TransformListener(self.buf, self)               # TF arrives on the node's own executor (lookups never block)
         self.cmd = self.create_publisher(Twist, '/cmd_vel_nav', 10)       # safety_stop filters it -> /cmd_vel
         self.status = self.create_publisher(String, '/agv/status', 10)
         self.create_subscription(Int32, '/agv/goal_node', self.on_goal, 10)
@@ -209,3 +210,5 @@ def main():
         rclpy.spin(TagNavigator())
     except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
         pass
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)            # a 2nd Ctrl+C (terminal + launch) must not break the teardown

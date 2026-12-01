@@ -12,6 +12,7 @@ Footprint = the robot body rectangle (0.40 x 0.30 m, centred on base_footprint, 
 """
 import math
 import numpy as np
+import signal
 import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
@@ -44,7 +45,7 @@ class SafetyStop(Node):
         self.cmd_timeout = p('cmd_timeout', 0.5).value
         self.base = p('base_frame', 'base_footprint').value
         self.buf = Buffer()
-        TransformListener(self.buf, self, spin_thread=True)
+        TransformListener(self.buf, self)               # TF arrives on the node's own executor (lookups never block)
         self.pts = np.zeros((0, 2))
         self.scan_t = None
         self.cmd, self.cmd_t = Twist(), None
@@ -153,3 +154,5 @@ def main():
         rclpy.spin(SafetyStop())
     except (KeyboardInterrupt, ExternalShutdownException):     # Ctrl+C / launch shutdown: exit quietly (Jazzy raises here)
         pass
+    finally:
+        signal.signal(signal.SIGINT, signal.SIG_IGN)            # a 2nd Ctrl+C (terminal + launch) must not break the teardown
