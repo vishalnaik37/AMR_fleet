@@ -43,7 +43,7 @@ sudo apt install -y git python3-colcon-common-extensions python3-rosdep \
 # slam-toolbox / nav2-map-server / teleop-twist-keyboard are only needed for section 5.
 
 # 2. get the code (any folder works; the commands below assume ~/ros2_agv)
-git clone https://github.com/rohithmeti/ros2_agv_apriltag.git ~/ros2_agv
+git clone -b jazzy https://github.com/vishalnaik37/AMR_fleet.git ~/ros2_agv
 cd ~/ros2_agv
 
 # 3. build (two packages: agv_tag_nav, my_bot_description)
