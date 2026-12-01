@@ -46,7 +46,7 @@ sudo apt install -y git python3-colcon-common-extensions python3-rosdep \
 git clone -b jazzy https://github.com/vishalnaik37/AMR_fleet.git ~/ros2_agv
 cd ~/ros2_agv
 
-# 3. build (two packages: amr_nav, my_bot_description)
+# 3. build (two packages: amr_nav, amr_description)
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
 source install/setup.bash
@@ -65,9 +65,9 @@ The stack does not drive hardware itself. Start the robot's own drivers first; t
 | `/odom` + TF `odom -> base_footprint` | wheel odometry | |
 | `/cmd_vel` | `geometry_msgs/Twist` | the motors; only `safety_stop` publishes here |
 
-`robot_state_publisher` (started by the launches below from `my_bot_description/urdf/agv_01.urdf.xacro`) adds `base_footprint -> base_link -> sensors`.
+`robot_state_publisher` (started by the launches below from `amr_description/urdf/agv_01.urdf.xacro`) adds `base_footprint -> base_link -> sensors`.
 If your robot's sensor positions differ, edit the xacro (`camera_front`, `camera_down`, `lidar_1` joints). If the motor driver publishes no `/joint_states`,
-start `ros2 launch my_bot_description rsp.launch.py joint_state_publisher:=true` instead so the wheel frames exist (the stack does not need them).
+start `ros2 launch amr_description rsp.launch.py joint_state_publisher:=true` instead so the wheel frames exist (the stack does not need them).
 Everything runs on the wall clock (`use_sim_time:=false`); pass `use_sim_time:=true` only when replaying a bag with `--clock`.
 
 ## 4. Run the navigation
@@ -133,7 +133,7 @@ python3 src/amr_nav/scripts/make_tag_ortho.py --map src/amr_nav/maps/my_site.yam
 | `safety_stop` | lidar protection with the real footprint | `/cmd_vel_nav` + `/scan` -> `/cmd_vel` |
 | `graph.py`, `geom.py` | library: graph + shortest path, pose maths | |
 
-The robot model package: `my_bot_description` (`agv_01` URDF + `rsp.launch.py`).
+The robot model package: `amr_description` (`agv_01` URDF + `rsp.launch.py`).
 
 ### 7.2 The frames (TF tree)
 ```
@@ -183,7 +183,7 @@ ros2_agv/
     │   ├── config/                   tag maps: warehouse_ortho (default example), warehouse_grid (diagonal backup), slam params
     │   ├── maps/                     warehouse occupancy map (example) + previews of the tag grids
     │   ├── rviz/  scripts/           RViz views; make_tag_ortho.py, make_tag_grid.py, save_map.sh, stop_all.sh
-    └── my_bot_description/           agv_01 robot model (URDF) + robot_state_publisher launch
+    └── amr_description/              agv_01 robot model (URDF) + robot_state_publisher launch
 ```
 
 ## 10. Troubleshooting

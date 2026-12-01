@@ -1,6 +1,6 @@
 """agv_01 robot model on the real robot: robot_state_publisher (base_footprint -> base_link -> sensors).
 
-ros2 launch my_bot_description rsp.launch.py   [use_sim_time:=false]  [joint_state_publisher:=false]
+ros2 launch amr_description rsp.launch.py   [use_sim_time:=false]  [joint_state_publisher:=false]
 The robot's drivers publish the rest: /scan, /camera(_down)/image_raw + camera_info, /odom + TF odom -> base_footprint,
 and drive the wheels from /cmd_vel. If the motor driver publishes no /joint_states, set joint_state_publisher:=true so the
 two wheel frames exist (RViz shows the model complete; the stack itself does not need them).
@@ -16,7 +16,7 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-    share = get_package_share_directory('my_bot_description')
+    share = get_package_share_directory('amr_description')
     robot_desc = xacro.process_file(os.path.join(share, 'urdf', 'agv_01.urdf.xacro')).toxml()
     L = LaunchConfiguration
     return LaunchDescription([

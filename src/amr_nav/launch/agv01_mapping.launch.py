@@ -16,7 +16,7 @@ from launch.substitutions import LaunchConfiguration
 
 def generate_launch_description():
     L = LaunchConfiguration
-    rsp_launch = os.path.join(get_package_share_directory('my_bot_description'), 'launch', 'rsp.launch.py')
+    rsp_launch = os.path.join(get_package_share_directory('amr_description'), 'launch', 'rsp.launch.py')
     slam_launch = os.path.join(get_package_share_directory('amr_nav'), 'launch', 'slam_mapping.launch.py')
     args = [DeclareLaunchArgument(k, default_value=v) for k, v in {'rviz': 'true', 'use_sim_time': 'false'}.items()]
     rsp = IncludeLaunchDescription(PythonLaunchDescriptionSource(rsp_launch),

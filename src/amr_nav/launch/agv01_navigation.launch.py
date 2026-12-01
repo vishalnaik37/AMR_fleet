@@ -20,7 +20,7 @@ from launch.substitutions import LaunchConfiguration
 def launch_setup(context, *args, **kwargs):
     L = lambda k: LaunchConfiguration(k).perform(context)
     share = get_package_share_directory('amr_nav')
-    rsp_launch = os.path.join(get_package_share_directory('my_bot_description'), 'launch', 'rsp.launch.py')
+    rsp_launch = os.path.join(get_package_share_directory('amr_description'), 'launch', 'rsp.launch.py')
     stack_launch = os.path.join(share, 'launch', 'amr_nav.launch.py')
     tag_map = L('tag_map') or os.path.join(share, 'config', f'tag_map_warehouse_{L("layout")}.yaml')
     rsp = IncludeLaunchDescription(PythonLaunchDescriptionSource(rsp_launch),
